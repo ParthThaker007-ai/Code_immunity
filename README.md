@@ -50,4 +50,4 @@ Open `examples/inventory.py`, press `Shift+F9`, click **Solve**, read the diff a
 This is a prototype for Python. Files under test must run on their own (standard library only). "Solved" means the file no longer crashes, not that the output is correct, so read every diff.
 
 ## Built with
-Python, JavaScript, VS Code API, Ollama, Docker, pytest. Built with AI assistance.
+Python, JavaScript, VS Code API, Ollama, Docker, pytest.
