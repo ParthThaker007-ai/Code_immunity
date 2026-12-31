@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeImmunity</title>
+<style>
+:root{--blue:#0080FF;--pink:#FF006E;--pinktext:#FF3D8B;--cyan:#00FFFF;--night:#1A1A2E;--chrome:#C0C0C0;--gold:#FFD700;--magenta:#FF10F0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--cyan);font:16px/1.5 "Courier New",ui-monospace,monospace}
+body::after{content:"";position:fixed;inset:0;z-index:100;pointer-events:none;opacity:.2;background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(0,0,0,.3) 2px 4px)}
+header,main{max-width:70rem;margin:auto;padding:1.5rem}
+p{color:var(--chrome)}
+h1{margin:0;font-size:clamp(2rem,7vw,4rem);font-weight:900;text-transform:uppercase;background:linear-gradient(180deg,var(--pinktext),#C44DFF);-webkit-background-clip:text;background-clip:text;color:transparent;animation:glitch 5s steps(1) infinite;filter:drop-shadow(0 0 30px rgba(255,0,110,.5))}
+h2{color:var(--magenta);text-shadow:0 0 12px rgba(255,16,240,.6);font-size:1.25rem}
+@keyframes glitch{92%{transform:translateX(-3px);filter:drop-shadow(3px 0 0 var(--cyan))}95%{transform:translateX(3px);filter:drop-shadow(-3px 0 0 var(--blue))}97%{transform:none}}
+.floor{height:6rem;overflow:hidden;background:linear-gradient(to top,transparent,var(--night) 95%),repeating-linear-gradient(0deg,transparent 0 30px,rgba(255,16,240,.6) 30px 32px),repeating-linear-gradient(90deg,transparent 0 30px,rgba(0,255,255,.5) 30px 32px);transform:perspective(500px) rotateX(60deg);transform-origin:bottom}
+main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:1.5rem}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+section{border:2px solid var(--cyan);padding:1.5rem;box-shadow:0 0 20px rgba(0,255,255,.3),0 0 40px rgba(0,128,255,.25)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.75rem 0;border-bottom:1px solid var(--blue)}
+.row p{margin:0;font-size:.85rem}
+.ok{color:var(--gold)}
+button{font:inherit;text-transform:uppercase;letter-spacing:.1em;padding:.6rem 1.2rem;background:transparent;color:#fff;border:2px solid var(--cyan);box-shadow:0 0 20px rgba(0,255,255,.5);cursor:pointer}
+button:hover{box-shadow:0 0 35px rgba(0,255,255,.8)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.4;cursor:default;box-shadow:none}
+.primary{background:var(--pink);border-color:var(--pink);color:#000}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--chrome);border-left:3px solid var(--magenta);padding-left:1rem}
+#warning{color:var(--gold)}
+@media(prefers-reduced-motion:reduce){h1{animation:none}}
+</style></head><body>
+<header><h1>CodeImmunity</h1><p>Har bug se ek test. Wahi galti dobara nahi.</p><div class="floor" aria-hidden="true"></div></header>
+<main>
+<section><h2>Incidents</h2><p id="score"></p><div id="list"></div><p><button id="gate">Run gatekeeper</button></p></section>
+<section aria-live="polite"><h2 id="title">Koi run nahi</h2><p id="status">Kisi incident par Immunize dabao.</p><pre id="log"></pre>
+<div id="review" hidden><h2>Proposed test</h2><pre id="test"></pre><h2>Proposed fix</h2><pre id="fix"></pre><p id="warning"></p>
+<button class="primary" id="yes">Approve fix</button> <button id="no">Reject fix</button></div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const set = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
+const post = (url, body) => fetch(url, {method:"POST", headers:{"X-App":"codeimmunity"}, body:JSON.stringify(body || {})}).then(refresh);
+let drawn = "";
+function draw(items, busy) {
+  const key = JSON.stringify([items, busy]);
+  if (key === drawn) return;
+  drawn = key;
+  $("list").replaceChildren(...items.map(i => {
+    const row = document.createElement("div"), text = document.createElement("div");
+    const name = document.createElement("strong"), report = document.createElement("p"), button = document.createElement("button");
+    row.className = "row";
+    name.textContent = i.id + " " + i.function + (i.immune ? " (immune)" : "");
+    if (i.immune) name.className = "ok";
+    report.textContent = i.report;
+    button.textContent = "Immunize";
+    button.setAttribute("aria-label", "Immunize " + i.id);
+    button.disabled = busy || i.immune;
+    button.onclick = () => post("/api/run", {id: i.id});
+    text.append(name, report);
+    row.append(text, button);
+    return row;
+  }));
+  set("score", items.filter(i => i.immune).length + " / " + items.length + " immune");
+}
+async function refresh() {
+  try {
+    const {job, incidents} = await (await fetch("/api/state")).json();
+    draw(incidents, job.busy);
+    $("gate").disabled = job.busy;
+    if (job.id) {
+      set("title", job.id);
+      set("status", job.review ? "Aapki approval chahiye" : job.busy ? "Agents kaam kar rahe hain..." : job.result);
+      set("log", job.log.join("\n"));
+    }
+    $("review").hidden = !job.review;
+    if (job.review) { set("test", job.review.test); set("fix", job.review.fix); set("warning", job.review.warning); }
+  } catch { set("status", "Server band hai. Terminal mein python app.py chalao."); }
+}
+$("yes").onclick = () => post("/api/decide", {approve: true});
+$("no").onclick = () => post("/api/decide", {approve: false});
+$("gate").onclick = () => post("/api/gate");
+async function loop() { await refresh(); setTimeout(loop, 1000); }
+loop();
+</script></body></html>

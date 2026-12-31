@@ -1,0 +1,130 @@
+{
+ "name": "codeimmunity",
+ "displayName": "CodeImmunity",
+ "description": "Har bug se ek proof-verified test",
+ "version": "0.7.0",
+ "publisher": "codeimmunity-dev",
+ "license": "UNLICENSED",
+ "engines": {
+  "vscode": "^1.93.0"
+ },
+ "main": "./extension.js",
+ "activationEvents": [
+  "onStartupFinished"
+ ],
+ "contributes": {
+  "commands": [
+   {
+    "command": "codeimmunity.immunize",
+    "title": "CodeImmunity: Immunize this bug",
+    "icon": "$(zap)"
+   },
+   {
+    "command": "codeimmunity.gate",
+    "title": "CodeImmunity: Run gatekeeper"
+   },
+   {
+    "command": "codeimmunity.undo",
+    "title": "CodeImmunity: Undo last fix"
+   },
+   {
+    "command": "codeimmunity.health",
+    "title": "CodeImmunity: Health check"
+   },
+   {
+    "command": "codeimmunity.setup",
+    "title": "CodeImmunity: Setup"
+   },
+   {
+    "command": "codeimmunity.dashboard",
+    "title": "CodeImmunity: Dashboard",
+    "icon": "$(dashboard)"
+   },
+   {
+    "command": "codeimmunity.solve",
+    "title": "CodeImmunity: Solve error",
+    "icon": "$(wand)"
+   },
+   {
+    "command": "codeimmunity.run",
+    "title": "CodeImmunity: Run file",
+    "icon": "$(debug-start)"
+   },
+   {
+    "command": "codeimmunity.ci",
+    "title": "CodeImmunity: Add GitHub CI check"
+   }
+  ],
+  "menus": {
+   "editor/context": [
+    {
+     "command": "codeimmunity.immunize",
+     "when": "editorLangId == python",
+     "group": "navigation@0"
+    }
+   ],
+   "editor/title": [
+    {
+     "command": "codeimmunity.run",
+     "when": "editorLangId == python",
+     "group": "navigation"
+    },
+    {
+     "command": "codeimmunity.solve",
+     "when": "editorLangId == python",
+     "group": "navigation"
+    },
+    {
+     "command": "codeimmunity.immunize",
+     "when": "editorLangId == python",
+     "group": "navigation"
+    },
+    {
+     "command": "codeimmunity.dashboard",
+     "when": "editorLangId == python",
+     "group": "navigation"
+    }
+   ]
+  },
+  "configuration": {
+   "title": "CodeImmunity",
+   "properties": {
+    "codeimmunity.model": {
+     "type": "string",
+     "default": "qwen2.5-coder:7b"
+    },
+    "codeimmunity.python": {
+     "type": "string",
+     "default": ""
+    },
+    "codeimmunity.autoImmunize": {
+     "type": "string",
+     "enum": [
+      "ask",
+      "auto",
+      "off"
+     ],
+     "default": "ask",
+     "description": "Terminal error par: poochho, khud shuru karo, ya kuch na karo"
+    },
+    "codeimmunity.reasoningModel": {
+     "type": "string",
+     "default": "",
+     "description": "Solve ke liye model; khali ho to normal model"
+    }
+   }
+  },
+  "keybindings": [
+   {
+    "command": "codeimmunity.run",
+    "key": "shift+f9",
+    "when": "editorTextFocus && editorLangId == python"
+   },
+   {
+    "command": "codeimmunity.immunize",
+    "key": "shift+f8",
+    "when": "editorTextFocus && editorLangId == python"
+   }
+  ]
+ }
+}

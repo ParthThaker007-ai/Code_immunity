@@ -1,0 +1,8 @@
+*.vsix
+__pycache__/
+.codeimmunity/
+memory.jsonl
+audit.jsonl
+antibodies/
+.env
+node_modules/

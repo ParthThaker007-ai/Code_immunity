@@ -1,0 +1,10 @@
+[
+ {"id":"INC1","function":"cart_total","report":"cart_total([{'price':50,'qty':3}]) returned 50, expected 150. qty must be multiplied."},
+ {"id":"INC2","function":"apply_discount","report":"apply_discount(200, 10) returned 190, expected 180. percent is a percentage."},
+ {"id":"INC3","function":"average_rating","report":"average_rating([]) crashed with ZeroDivisionError, expected 0."},
+ {"id":"INC4","function":"get_username","report":"get_username({'name': None}) crashed, expected 'Guest'. A missing name must also give 'Guest'."},
+ {"id":"INC5","function":"paginate","report":"paginate([1,2,3,4], 1, 2) returned [3,4], expected [1,2]. Pages start at 1."},
+ {"id":"INC6","function":"add_tag","report":"add_tag('a') then add_tag('b') returned ['a','b'], expected ['b']."},
+ {"id":"INC7","function":"can_withdraw","report":"can_withdraw(100, 100) returned False, expected True. Rule: True when amount <= balance, False only when amount > balance."},
+ {"id":"INC8","function":"parse_quantity","report":"parse_quantity('') crashed with ValueError, expected 0."}
+]
